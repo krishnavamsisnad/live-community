@@ -1,0 +1,168 @@
+<app-page-header
+  eyebrow="Streaming Directory"
+  title="Live Rooms"
+  subtitle="Browse active live video/audio sessions or launch your own lawful community room."
+>
+  <p-button
+    label="Refresh"
+    icon="pi pi-refresh"
+    severity="secondary"
+    [outlined]="true"
+    size="small"
+    [loading]="roomsService.loading()"
+    (onClick)="reload()"
+  />
+  <p-button label="Create Live Room" icon="pi pi-plus" (onClick)="openCreateModal()" />
+</app-page-header>
+
+<div class="category-bar" role="tablist" aria-label="Room categories">
+  @for (cat of categories; track cat) {
+    <button
+      type="button"
+      class="cat-pill"
+      [class.is-active]="selectedCategory() === cat"
+      (click)="selectCategory(cat)"
+    >
+      {{ cat }}
+    </button>
+  }
+</div>
+
+@if (roomsService.error()) {
+  <app-empty-state
+    icon="pi pi-exclamation-triangle"
+    severity="error"
+    title="Unable to Load Live Rooms"
+    [message]="roomsService.error()!"
+    actionLabel="Retry"
+    (action)="reload()"
+  />
+} @else if (roomsService.loading()) {
+  <div class="rooms-grid">
+    @for (idx of [1, 2, 3]; track idx) {
+      <app-skeleton-card variant="room" />
+    }
+  </div>
+} @else if (filteredRooms().length === 0) {
+  <app-empty-state
+    icon="pi pi-video"
+    title="No live rooms found"
+    message="Create a new live room or reset your category/search filters."
+    actionLabel="Reset Filter"
+    (action)="selectCategory('All')"
+  />
+} @else {
+  <div class="rooms-grid">
+    @for (room of filteredRooms(); track room.id) {
+      <article class="room-card lc-card-interactive">
+        <div class="room-banner">
+          <div class="banner-top">
+            <app-live-badge [status]="room.status" [viewerCount]="room.participantCount" />
+            @if (room.isSubscriberOnly) {
+              <p-tag value="Subscriber" severity="warn" icon="pi pi-lock" />
+            }
+          </div>
+          <div class="banner-bottom">
+            <span class="cat-tag">{{ room.category }}</span>
+            @if (room.scheduledFor) {
+              <span class="schedule-tag">{{ room.scheduledFor }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="room-content">
+          <div class="host-line">
+            <p-avatar [label]="room.hostName.slice(0, 2).toUpperCase()" shape="circle" />
+            <div>
+              <h3>{{ room.title }}</h3>
+              <span>{{ room.hostName }}</span>
+            </div>
+          </div>
+
+          <p class="desc">{{ room.description || 'Lawful live community room.' }}</p>
+
+          <div class="actions">
+            <span class="seats">{{ room.participantCount }} / {{ room.maxParticipants }} seats</span>
+            <p-button
+              [label]="room.status === 'live' ? 'Enter Room' : 'View Room'"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              size="small"
+              [routerLink]="['/live-room', room.id]"
+            />
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+<p-dialog
+  header="Create a Live Community Room"
+  [visible]="createModalVisible()"
+  (visibleChange)="createModalVisible.set($event)"
+  [modal]="true"
+  [style]="{ width: '32rem', maxWidth: '94vw' }"
+>
+  <form [formGroup]="createForm" (ngSubmit)="submitCreateRoom()" class="create-form">
+    <div class="field">
+      <label for="room-title">Room Title</label>
+      <input
+        id="room-title"
+        type="text"
+        pInputText
+        formControlName="title"
+        placeholder="e.g., Weekly Creator Q&A"
+      />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="room-cat">Category</label>
+        <p-select
+          inputId="room-cat"
+          formControlName="category"
+          [options]="categoryOptions"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div class="field">
+        <label for="room-max">Max Participants</label>
+        <input id="room-max" type="number" pInputText formControlName="maxParticipants" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="room-desc">Topic &amp; Description</label>
+      <textarea
+        id="room-desc"
+        pTextarea
+        rows="3"
+        formControlName="description"
+        placeholder="Describe what your community will discuss in this lawful live session..."
+      ></textarea>
+    </div>
+
+    <div class="switch-row">
+      <div>
+        <strong>Subscriber-Only Room</strong>
+        <span>Require an active trial or paid subscription to enter</span>
+      </div>
+      <p-toggleswitch formControlName="isSubscriberOnly" />
+    </div>
+
+    <div class="dialog-actions">
+      <p-button
+        type="button"
+        label="Cancel"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="createModalVisible.set(false)"
+      />
+      <p-button type="submit" label="Launch Room" icon="pi pi-video" [loading]="creating()" />
+    </div>
+  </form>
+</p-dialog>

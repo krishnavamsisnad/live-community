@@ -1,0 +1,77 @@
+<div class="auth-header">
+  <h2>Create your account</h2>
+  <p>Start with a 30-minute introductory trial across all lawful community rooms.</p>
+</div>
+
+@if (errorMessage()) {
+  <p-message severity="error" [text]="errorMessage()!" styleClass="mb-3 w-full" />
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate>
+  <div class="field">
+    <label for="reg-name">Display name</label>
+    <input
+      id="reg-name"
+      type="text"
+      pInputText
+      formControlName="displayName"
+      placeholder="Alex Rivera"
+    />
+  </div>
+
+  <div class="field">
+    <label for="reg-username">Username</label>
+    <input
+      id="reg-username"
+      type="text"
+      pInputText
+      formControlName="username"
+      placeholder="alex_rivera"
+    />
+  </div>
+
+  <div class="field">
+    <label for="reg-email">Email address</label>
+    <input
+      id="reg-email"
+      type="email"
+      pInputText
+      formControlName="email"
+      placeholder="alex@example.com"
+      autocomplete="email"
+    />
+  </div>
+
+  <div class="field">
+    <label for="reg-password">Password</label>
+    <p-password
+      inputId="reg-password"
+      formControlName="password"
+      [toggleMask]="true"
+      placeholder="At least 8 characters"
+      styleClass="w-full"
+      inputStyleClass="w-full"
+      autocomplete="new-password"
+    />
+  </div>
+
+  <div class="remember-row">
+    <p-checkbox inputId="accept-terms" formControlName="acceptTerms" [binary]="true" />
+    <label for="accept-terms">
+      I agree to the lawful community guidelines (no gambling, wagering, or prohibited content).
+    </label>
+  </div>
+
+  <p-button
+    type="submit"
+    label="Create Account"
+    icon="pi pi-user-plus"
+    [loading]="loading()"
+    styleClass="w-full"
+  />
+</form>
+
+<div class="auth-footer">
+  <span>Already have an account?</span>
+  <a routerLink="/login">Sign in</a>
+</div>

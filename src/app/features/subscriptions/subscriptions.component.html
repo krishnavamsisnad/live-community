@@ -1,0 +1,98 @@
+<app-page-header
+  eyebrow="Memberships & Trial"
+  title="Subscriptions & 30-Minute Free Trial"
+  subtitle="Lawful community membership plans processed securely via Razorpay with server-verified expiry."
+/>
+
+<section class="trial-hero lc-card">
+  <div class="trial-copy">
+    <div class="trial-badges">
+      <p-tag value="Introductory Free Trial" severity="info" />
+      <p-tag value="Server-Verified Expiry" severity="secondary" />
+    </div>
+    <h2>30-Minute Introductory Access Active</h2>
+    <p>
+      Every new account receives a single 30-minute trial stored securely in Supabase so page
+      refreshes or repeated logins cannot reset the timer.
+    </p>
+  </div>
+
+  <div class="trial-clock">
+    <span class="clock-label">Remaining Trial Time</span>
+    <strong>{{ trialRemainingSeconds() | durationFormat }}</strong>
+    <span class="clock-note">Upgrade anytime below</span>
+  </div>
+</section>
+
+<section class="plans-grid">
+  @for (plan of plans; track plan.id) {
+    <article class="plan-card lc-card" [class.is-popular]="plan.isPopular">
+      <div class="plan-top">
+        <div>
+          <h3>{{ plan.name }}</h3>
+          <p class="tagline">{{ plan.tagline }}</p>
+        </div>
+        @if (plan.isPopular) {
+          <p-tag value="Most Popular" severity="info" />
+        }
+      </div>
+
+      <div class="price-row">
+        <span class="currency">&#8377;</span>
+        <strong class="amount">{{ plan.priceInr }}</strong>
+        <span class="cycle">{{ plan.billingCycleLabel }}</span>
+      </div>
+
+      <ul class="feature-list">
+        @for (feat of plan.features; track feat) {
+          <li>
+            <i class="pi pi-check-circle"></i>
+            <span>{{ feat }}</span>
+          </li>
+        }
+      </ul>
+
+      <p-button
+        [label]="'Choose ' + plan.name"
+        [severity]="plan.isPopular ? 'primary' : 'secondary'"
+        [outlined]="!plan.isPopular"
+        icon="pi pi-credit-card"
+        styleClass="w-full"
+        (onClick)="openCheckoutPreview(plan)"
+      />
+    </article>
+  }
+</section>
+
+<div class="preview-strip">
+  <span>UI State Verification:</span>
+  <p-button
+    label="Preview Payment Failed View"
+    severity="danger"
+    [outlined]="true"
+    size="small"
+    (onClick)="previewFailureState()"
+  />
+</div>
+
+<p-dialog
+  [header]="paymentPreviewState() === 'success' ? 'Payment Verified (Preview)' : 'Payment Failed (Preview)'"
+  [visible]="paymentPreviewState() !== 'none'"
+  (visibleChange)="!$event && paymentPreviewState.set('none')"
+  [modal]="true"
+  [style]="{ width: '28rem', maxWidth: '94vw' }"
+>
+  @if (paymentPreviewState() === 'success') {
+    <p-message
+      severity="success"
+      [text]="'Selected plan: ' + (selectedPlan()?.name ?? 'Monthly Pro') + '. Razorpay order & Edge Function verification connect in Phase 6.'"
+      styleClass="w-full"
+    />
+  } @else {
+    <p-message
+      severity="error"
+      text="Payment authorization could not be completed. No charge was captured; you can safely retry."
+      styleClass="w-full"
+    />
+  }
+</p-dialog>

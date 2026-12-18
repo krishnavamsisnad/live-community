@@ -1,0 +1,57 @@
+<div class="auth-header">
+  <h2>Verify your email</h2>
+  <p>
+    Confirm your email address using the link sent to your inbox to unlock full community access.
+  </p>
+</div>
+
+@if (errorMessage()) {
+  <p-message severity="error" [text]="errorMessage()!" styleClass="mb-3 w-full" />
+}
+
+@if (resent()) {
+  <p-message
+    severity="success"
+    text="A fresh verification link has been sent to your email address."
+    styleClass="mb-3 w-full"
+  />
+}
+
+<form [formGroup]="form" (ngSubmit)="resend()" class="auth-form" novalidate>
+  <div class="field">
+    <label for="verify-email">Email address</label>
+    <input
+      id="verify-email"
+      type="email"
+      pInputText
+      formControlName="email"
+      placeholder="you@example.com"
+    />
+  </div>
+
+  <p-button
+    type="submit"
+    label="Resend Verification Link"
+    icon="pi pi-envelope"
+    [loading]="loading()"
+    styleClass="w-full"
+  />
+
+  @if (auth.isAuthenticated()) {
+    <p-button
+      type="button"
+      label="I've Verified — Continue"
+      icon="pi pi-check"
+      severity="secondary"
+      [outlined]="true"
+      [loading]="loading()"
+      styleClass="w-full"
+      (onClick)="checkStatus()"
+    />
+  }
+</form>
+
+<div class="auth-footer">
+  <span>Ready to sign in?</span>
+  <a routerLink="/login">Go to sign in</a>
+</div>

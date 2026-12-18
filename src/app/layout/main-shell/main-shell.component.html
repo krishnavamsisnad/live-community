@@ -1,0 +1,207 @@
+<div class="shell-root" [class.sidebar-collapsed]="layout.sidebarCollapsed()">
+  <!-- Desktop Sidebar -->
+  <aside class="desktop-sidebar" aria-label="Main navigation">
+    <div class="sidebar-top">
+      <a routerLink="/dashboard" class="brand">
+        <span class="brand-mark"><i class="pi pi-wave-pulse"></i></span>
+        @if (!layout.sidebarCollapsed()) {
+          <div class="brand-copy">
+            <strong>Live Community</strong>
+            <span>Streaming &amp; Spaces</span>
+          </div>
+        }
+      </a>
+      <button
+        type="button"
+        class="collapse-btn"
+        (click)="layout.toggleSidebar()"
+        [attr.aria-label]="layout.sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        <i [class]="layout.sidebarCollapsed() ? 'pi pi-angle-right' : 'pi pi-angle-left'"></i>
+      </button>
+    </div>
+
+    <nav class="nav-groups">
+      <div class="nav-group">
+        @if (!layout.sidebarCollapsed()) {
+          <span class="group-title">Platform</span>
+        }
+        @for (item of primaryNav; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="is-active"
+            class="nav-item"
+            [pTooltip]="layout.sidebarCollapsed() ? item.label : ''"
+            tooltipPosition="right"
+          >
+            <i [class]="item.icon"></i>
+            @if (!layout.sidebarCollapsed()) {
+              <span class="nav-label">{{ item.label }}</span>
+              @if (item.badge) {
+                <span class="nav-badge" [class.is-live]="item.badge === 'LIVE'">
+                  {{ item.badge }}
+                </span>
+              }
+            }
+          </a>
+        }
+      </div>
+
+      @if (auth.isAdmin()) {
+        <div class="nav-group">
+          @if (!layout.sidebarCollapsed()) {
+            <span class="group-title">Moderation</span>
+          }
+          @for (item of adminNav; track item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="is-active"
+              class="nav-item"
+              [pTooltip]="layout.sidebarCollapsed() ? item.label : ''"
+              tooltipPosition="right"
+            >
+              <i [class]="item.icon"></i>
+              @if (!layout.sidebarCollapsed()) {
+                <span class="nav-label">{{ item.label }}</span>
+              }
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="sidebar-bottom">
+      @if (!layout.sidebarCollapsed()) {
+        <app-trial-banner [remainingSeconds]="trialRemainingSeconds()" />
+      }
+      <button type="button" class="auth-link" (click)="onSignOut()" title="Sign out">
+        <i class="pi pi-sign-out"></i>
+        @if (!layout.sidebarCollapsed()) {
+          <span>Sign Out</span>
+        }
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer -->
+  <p-drawer
+    [visible]="layout.mobileSidebarOpen()"
+    (visibleChange)="!$event && layout.closeMobileSidebar()"
+    position="left"
+    [style]="{ width: '275px', background: '#111622', borderRight: '1px solid rgba(255,255,255,0.08)' }"
+  >
+    <ng-template #header>
+      <a routerLink="/dashboard" class="brand" (click)="layout.closeMobileSidebar()">
+        <span class="brand-mark"><i class="pi pi-wave-pulse"></i></span>
+        <div class="brand-copy">
+          <strong>Live Community</strong>
+          <span>Streaming &amp; Spaces</span>
+        </div>
+      </a>
+    </ng-template>
+
+    <nav class="drawer-nav">
+      @for (item of primaryNav; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          class="nav-item"
+          (click)="layout.closeMobileSidebar()"
+        >
+          <i [class]="item.icon"></i>
+          <span class="nav-label">{{ item.label }}</span>
+          @if (item.badge) {
+            <span class="nav-badge" [class.is-live]="item.badge === 'LIVE'">{{ item.badge }}</span>
+          }
+        </a>
+      }
+      @if (auth.isAdmin()) {
+        <div class="drawer-divider"></div>
+        @for (item of adminNav; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="is-active"
+            class="nav-item"
+            (click)="layout.closeMobileSidebar()"
+          >
+            <i [class]="item.icon"></i>
+            <span class="nav-label">{{ item.label }}</span>
+          </a>
+        }
+      }
+      <div class="drawer-divider"></div>
+      <button type="button" class="nav-item drawer-signout" (click)="onSignOut()">
+        <i class="pi pi-sign-out"></i>
+        <span class="nav-label">Sign Out</span>
+      </button>
+    </nav>
+
+    <ng-template #footer>
+      <app-trial-banner [remainingSeconds]="trialRemainingSeconds()" />
+    </ng-template>
+  </p-drawer>
+
+  <!-- Main Workspace -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          (click)="layout.toggleMobileSidebar()"
+          aria-label="Open navigation menu"
+        >
+          <i class="pi pi-bars"></i>
+        </button>
+
+        <p-iconfield class="global-search">
+          <p-inputicon styleClass="pi pi-search" />
+          <input
+            type="text"
+            pInputText
+            placeholder="Search live rooms, creators, topics..."
+            [ngModel]="layout.searchQuery()"
+            (ngModelChange)="onSearchChange($event)"
+          />
+        </p-iconfield>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-trial">
+          <app-trial-banner [remainingSeconds]="trialRemainingSeconds()" />
+        </div>
+
+        <p-button
+          label="Go Live"
+          icon="pi pi-video"
+          size="small"
+          (onClick)="onGoLive()"
+        />
+
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="onShowNotificationPreview()"
+          aria-label="Notifications"
+          pTooltip="Notifications"
+          tooltipPosition="bottom"
+        >
+          <i class="pi pi-bell"></i>
+          <span class="dot"></span>
+        </button>
+
+        <a routerLink="/profile" class="profile-chip" title="View profile">
+          <p-avatar [label]="auth.initials()" shape="circle" styleClass="lc-avatar" />
+          <div class="profile-meta">
+            <strong>{{ auth.displayName() }}</strong>
+            <span>{{ auth.isEmailVerified() ? 'Verified' : 'Verify Email' }}</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

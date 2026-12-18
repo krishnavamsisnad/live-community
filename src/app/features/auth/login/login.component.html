@@ -1,0 +1,68 @@
+<div class="auth-header">
+  <h2>Welcome back</h2>
+  <p>Sign in with your Supabase account to join live community rooms and chats.</p>
+</div>
+
+@if (errorMessage()) {
+  <p-message severity="error" [text]="errorMessage()!" styleClass="mb-3 w-full" />
+}
+
+@if (unverifiedEmail()) {
+  <div class="verify-callout">
+    <span>Your email address has not been confirmed yet.</span>
+    <p-button
+      type="button"
+      label="Resend Verification Email"
+      icon="pi pi-envelope"
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      [loading]="loading()"
+      (onClick)="resendVerification()"
+    />
+  </div>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate>
+  <div class="field">
+    <label for="login-email">Email address</label>
+    <input
+      id="login-email"
+      type="email"
+      pInputText
+      formControlName="email"
+      placeholder="you@example.com"
+      autocomplete="email"
+    />
+  </div>
+
+  <div class="field">
+    <div class="label-row">
+      <label for="login-password">Password</label>
+      <a routerLink="/forgot-password" class="forgot-link">Forgot password?</a>
+    </div>
+    <p-password
+      inputId="login-password"
+      formControlName="password"
+      [feedback]="false"
+      [toggleMask]="true"
+      placeholder="Enter your password"
+      styleClass="w-full"
+      inputStyleClass="w-full"
+      autocomplete="current-password"
+    />
+  </div>
+
+  <p-button
+    type="submit"
+    label="Sign In"
+    icon="pi pi-sign-in"
+    [loading]="loading()"
+    styleClass="w-full"
+  />
+</form>
+
+<div class="auth-footer">
+  <span>New to Live Community?</span>
+  <a routerLink="/register">Create a free account</a>
+</div>

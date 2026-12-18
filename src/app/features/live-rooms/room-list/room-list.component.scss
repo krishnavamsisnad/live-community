@@ -1,0 +1,198 @@
+@use 'mixins' as *;
+
+.category-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.cat-pill {
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--lc-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--lc-text-secondary);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--lc-transition);
+
+  &:hover {
+    color: var(--lc-text-primary);
+    border-color: var(--lc-border-strong);
+  }
+
+  &.is-active {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: rgba(99, 102, 241, 0.55);
+    color: #fff;
+  }
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+
+  @include respond-below(1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond-below(680px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.room-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.room-banner {
+  height: 9rem;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 18% 25%, rgba(99, 102, 241, 0.35), transparent 60%),
+    radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.2), transparent 55%),
+    #0e131e;
+  border-bottom: 1px solid var(--lc-border);
+
+  .banner-top,
+  .banner-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .cat-tag,
+  .schedule-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(11, 14, 20, 0.76);
+    border: 1px solid var(--lc-border);
+  }
+
+  .schedule-tag {
+    color: #a5b4fc;
+  }
+}
+
+.room-content {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex: 1;
+}
+
+.host-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.78rem;
+    color: var(--lc-text-secondary);
+  }
+}
+
+.desc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--lc-text-secondary);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--lc-border);
+
+  .seats {
+    font-size: 0.78rem;
+    color: var(--lc-text-muted);
+  }
+}
+
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 0.35rem;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+    }
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+
+    @include respond-below(520px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--lc-radius-md);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--lc-border);
+
+    strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    span {
+      font-size: 0.76rem;
+      color: var(--lc-text-secondary);
+    }
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+  }
+}
+
+:host ::ng-deep .w-full {
+  width: 100%;
+}

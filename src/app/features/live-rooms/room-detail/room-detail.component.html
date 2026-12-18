@@ -1,0 +1,220 @@
+@if (loading()) {
+  <div class="room-loading-grid">
+    <app-skeleton-card variant="room" />
+    <app-skeleton-card variant="room" />
+  </div>
+} @else if (loadError()) {
+  <app-empty-state
+    icon="pi pi-lock"
+    severity="error"
+    title="Cannot Enter Live Room"
+    [message]="loadError()!"
+    actionLabel="Back to Live Rooms"
+    actionIcon="pi pi-arrow-left"
+    (action)="leaveRoom()"
+  />
+} @else if (room(); as currentRoom) {
+  <div class="room-header lc-card">
+    <div class="room-title-block">
+      <a routerLink="/live-rooms" class="back-btn" aria-label="Back to live rooms">
+        <i class="pi pi-arrow-left"></i>
+      </a>
+      <div>
+        <div class="title-line">
+          <h1>{{ currentRoom.title }}</h1>
+          <app-live-badge [status]="currentRoom.status" [viewerCount]="participants().length" />
+        </div>
+        <span class="room-sub">
+          {{ currentRoom.category }} &bull; Hosted by {{ currentRoom.hostName }}
+        </span>
+      </div>
+    </div>
+
+    <div class="room-header-actions">
+      <p-tag
+        [value]="'Media: ' + livekit.connectionState()"
+        [severity]="livekit.connectionState() === ConnectionState.Connected ? 'success' : 'warn'"
+      />
+      <p-tag [value]="'Role: ' + (myParticipant()?.role || 'listener')" severity="info" />
+      @if (!isHost()) {
+        <p-button
+          label="Report"
+          icon="pi pi-flag"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (onClick)="reportCurrentRoom()"
+        />
+      } @else {
+        <p-button
+          label="End Room"
+          icon="pi pi-power-off"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          (onClick)="endRoom()"
+        />
+      }
+      <p-button
+        label="Leave"
+        icon="pi pi-sign-out"
+        severity="danger"
+        size="small"
+        (onClick)="leaveRoom()"
+      />
+    </div>
+  </div>
+
+  @if (livekit.connectionError()) {
+    <div class="media-banner">
+      <p-message severity="warn" [text]="livekit.connectionError()!" styleClass="w-full" />
+      <p-button
+        label="Reconnect Media"
+        icon="pi pi-refresh"
+        size="small"
+        severity="secondary"
+        (onClick)="retryMediaConnection()"
+      />
+    </div>
+  }
+
+  <div class="room-workspace">
+    <!-- Main Video / Audio Stage -->
+    <section class="stage-column">
+      <div class="video-grid">
+        @for (speaker of stageParticipants(); track speaker.id; let idx = $index) {
+          <app-media-stream-tile
+            [class.featured-slot]="idx === 0"
+            [participant]="speaker"
+            [videoTrack]="livekit.videoTracksByIdentity().get(speaker.userId) ?? null"
+            [isFeatured]="idx === 0"
+            [isSpeaking]="livekit.activeSpeakers().has(speaker.userId) || !speaker.isMuted"
+            [isLocal]="speaker.userId === auth.user()?.id"
+          />
+        } @empty {
+          <div class="stage-tile is-featured">
+            <div class="avatar-center">
+              <strong>Waiting for host or speakers on stage</strong>
+              <span>Stage audio &amp; video tiles appear automatically</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="controls-bar lc-card">
+        <div class="control-group">
+          <p-button
+            [label]="livekit.isMicEnabled() ? 'Mute' : 'Unmute'"
+            [icon]="livekit.isMicEnabled() ? 'pi pi-microphone' : 'pi pi-volume-off'"
+            [severity]="livekit.isMicEnabled() ? 'secondary' : 'danger'"
+            [disabled]="!livekit.canPublish()"
+            (onClick)="toggleMic()"
+          />
+          <p-button
+            [label]="livekit.isCameraEnabled() ? 'Stop Video' : 'Start Video'"
+            [icon]="livekit.isCameraEnabled() ? 'pi pi-video' : 'pi pi-eye-slash'"
+            [severity]="livekit.isCameraEnabled() ? 'secondary' : 'danger'"
+            [disabled]="!livekit.canPublish()"
+            (onClick)="toggleCamera()"
+          />
+          <p-button
+            [label]="livekit.isScreenShareEnabled() ? 'Stop Share' : 'Share Screen'"
+            icon="pi pi-desktop"
+            [severity]="livekit.isScreenShareEnabled() ? 'info' : 'secondary'"
+            [disabled]="!livekit.canPublish()"
+            (onClick)="toggleScreenShare()"
+          />
+        </div>
+
+        <p-button
+          label="Leave Room"
+          icon="pi pi-phone"
+          severity="danger"
+          (onClick)="leaveRoom()"
+        />
+      </div>
+    </section>
+
+    <!-- Right Panel: Room Chat & Participants -->
+    <aside class="side-panel lc-card">
+      <p-tabs value="chat">
+        <p-tablist>
+          <p-tab value="chat">Room Chat ({{ chatService.roomMessages().length }})</p-tab>
+          <p-tab value="people">Participants ({{ participants().length }})</p-tab>
+        </p-tablist>
+
+        <p-tabpanels>
+          <p-tabpanel value="chat">
+            <div class="chat-panel">
+              <div class="messages-scroll">
+                @for (msg of chatService.roomMessages(); track msg.id) {
+                  <div class="chat-msg">
+                    <div class="msg-head">
+                      <strong>{{ msg.senderName }}</strong>
+                      @if (msg.senderId === currentRoom.hostId) {
+                        <p-tag value="Host" severity="info" />
+                      }
+                      <span class="time">{{ msg.createdAt }}</span>
+                    </div>
+                    <p>{{ msg.content }}</p>
+                  </div>
+                } @empty {
+                  <span class="empty-chat">No messages yet. Say hello to the room!</span>
+                }
+              </div>
+
+              <form class="chat-composer" (ngSubmit)="sendMessage()">
+                <input
+                  type="text"
+                  pInputText
+                  name="chatDraft"
+                  [ngModel]="chatDraft()"
+                  (ngModelChange)="chatDraft.set($event)"
+                  placeholder="Send a message to room..."
+                />
+                <p-button
+                  type="submit"
+                  icon="pi pi-send"
+                  [loading]="sendingMessage()"
+                  aria-label="Send message"
+                />
+              </form>
+            </div>
+          </p-tabpanel>
+
+          <p-tabpanel value="people">
+            <div class="participants-list">
+              @for (person of participants(); track person.id) {
+                <div class="participant-row">
+                  <div class="p-info">
+                    <p-avatar [label]="person.displayName.slice(0, 2).toUpperCase()" shape="circle" />
+                    <div>
+                      <strong>{{ person.displayName }}</strong>
+                      <span>&#64;{{ person.username }}</span>
+                    </div>
+                  </div>
+                  <div class="p-actions">
+                    <p-tag
+                      [value]="person.role"
+                      [severity]="person.role === 'host' ? 'info' : person.role === 'speaker' ? 'success' : 'secondary'"
+                    />
+                    @if (isHost() && person.role !== 'host') {
+                      <p-button
+                        [icon]="person.role === 'listener' ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"
+                        [title]="person.role === 'listener' ? 'Promote to Speaker' : 'Move to Listener'"
+                        severity="secondary"
+                        [text]="true"
+                        size="small"
+                        (onClick)="setParticipantRole(person, person.role === 'listener' ? 'speaker' : 'listener')"
+                      />
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+    </aside>
+  </div>
+}

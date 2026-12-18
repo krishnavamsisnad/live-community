@@ -1,0 +1,96 @@
+<app-page-header
+  eyebrow="Account"
+  title="Your Profile"
+  subtitle="Manage your Supabase account details, email verification status, and session."
+>
+  <p-button
+    label="Sign Out"
+    icon="pi pi-sign-out"
+    severity="danger"
+    [outlined]="true"
+    size="small"
+    (onClick)="signOut()"
+  />
+</app-page-header>
+
+<div class="profile-grid">
+  <section class="profile-summary lc-card">
+    <p-avatar [label]="auth.initials()" size="xlarge" shape="circle" styleClass="profile-avatar" />
+    <h2>{{ auth.displayName() }}</h2>
+    <span class="handle">&#64;{{ auth.profile()?.username || 'member' }}</span>
+
+    <div class="badge-row">
+      @if (auth.isEmailVerified()) {
+        <p-tag value="Email Verified" severity="success" icon="pi pi-check" />
+      } @else {
+        <p-tag value="Email Unverified" severity="warn" icon="pi pi-exclamation-triangle" />
+      }
+      <p-tag [value]="auth.profile()?.role || 'member'" severity="info" />
+    </div>
+
+    @if (!auth.isEmailVerified()) {
+      <p-button
+        label="Resend Verification Email"
+        icon="pi pi-envelope"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        [loading]="resending()"
+        (onClick)="resendVerification()"
+      />
+    }
+
+    <div class="meta-box">
+      <div>
+        <span>Role</span>
+        <strong>{{ auth.profile()?.role || 'member' }}</strong>
+      </div>
+      <div>
+        <span>Joined</span>
+        <strong>{{ auth.profile()?.createdAt | date: 'MMM y' }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-editor lc-card">
+    <h3>Profile Details</h3>
+
+    @if (errorMessage()) {
+      <p-message severity="error" [text]="errorMessage()!" styleClass="mb-3 w-full" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="saveProfile()" class="editor-form">
+      <div class="two-col">
+        <div class="field">
+          <label for="prof-name">Display Name</label>
+          <input id="prof-name" type="text" pInputText formControlName="displayName" />
+        </div>
+
+        <div class="field">
+          <label for="prof-user">Username</label>
+          <input id="prof-user" type="text" pInputText formControlName="username" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="prof-email">Email Address</label>
+        <input id="prof-email" type="email" pInputText formControlName="email" [readonly]="true" />
+      </div>
+
+      <div class="field">
+        <label for="prof-bio">Bio</label>
+        <textarea
+          id="prof-bio"
+          pTextarea
+          rows="3"
+          formControlName="bio"
+          placeholder="Tell the community what topics you stream or discuss..."
+        ></textarea>
+      </div>
+
+      <div class="actions">
+        <p-button type="submit" label="Save Changes" icon="pi pi-check" [loading]="saving()" />
+      </div>
+    </form>
+  </section>
+</div>

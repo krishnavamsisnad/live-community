@@ -1,0 +1,203 @@
+<app-page-header
+  eyebrow="Governance & Safety"
+  title="Admin Console"
+  subtitle="Manage community members, active live rooms, moderation reports, and subscription health."
+>
+  <p-button
+    label="Refresh"
+    icon="pi pi-refresh"
+    severity="secondary"
+    [outlined]="true"
+    size="small"
+    [loading]="admin.loading()"
+    (onClick)="admin.loadAll()"
+  />
+</app-page-header>
+
+@if (admin.error()) {
+  <app-empty-state
+    icon="pi pi-exclamation-triangle"
+    severity="error"
+    title="Admin Data Error"
+    [message]="admin.error()!"
+    actionLabel="Retry"
+    (action)="admin.loadAll()"
+  />
+} @else {
+  <section class="admin-kpis">
+    <article class="kpi lc-card">
+      <span>Total Users</span>
+      <strong>{{ admin.users().length }}</strong>
+    </article>
+    <article class="kpi lc-card">
+      <span>Total Rooms</span>
+      <strong>{{ admin.rooms().length }}</strong>
+    </article>
+    <article class="kpi lc-card">
+      <span>Open Reports</span>
+      <strong>{{ openReportCount() }}</strong>
+    </article>
+    <article class="kpi lc-card">
+      <span>Active Subscriptions</span>
+      <strong>{{ activeSubscriptionCount() }}</strong>
+    </article>
+  </section>
+
+  <section class="admin-panel lc-card">
+    <p-tabs value="users">
+      <p-tablist>
+        <p-tab value="users">User Management</p-tab>
+        <p-tab value="rooms">Live Rooms</p-tab>
+        <p-tab value="reports">Moderation Reports</p-tab>
+        <p-tab value="subscriptions">Subscriptions</p-tab>
+      </p-tablist>
+
+      <p-tabpanels>
+        <p-tabpanel value="users">
+          <p-table [value]="admin.users()" [tableStyle]="{ 'min-width': '42rem' }">
+            <ng-template #header>
+              <tr>
+                <th>Member</th>
+                <th>Role</th>
+                <th>Verified</th>
+                <th>Status</th>
+                <th>Moderation</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-user>
+              <tr>
+                <td>
+                  <strong>{{ user.displayName }}</strong>
+                  <div class="sub-text">&#64;{{ user.username }} &bull; {{ user.email }}</div>
+                </td>
+                <td><p-tag [value]="user.role" severity="info" /></td>
+                <td>
+                  <p-tag
+                    [value]="user.isVerified ? 'Verified' : 'Pending'"
+                    [severity]="user.isVerified ? 'success' : 'warn'"
+                  />
+                </td>
+                <td>
+                  <p-tag
+                    [value]="user.isSuspended ? 'Suspended' : 'Active'"
+                    [severity]="user.isSuspended ? 'danger' : 'success'"
+                  />
+                </td>
+                <td>
+                  <p-button
+                    [label]="user.isSuspended ? 'Restore' : 'Suspend'"
+                    [severity]="user.isSuspended ? 'success' : 'danger'"
+                    [outlined]="true"
+                    size="small"
+                    (onClick)="toggleUserSuspension(user)"
+                  />
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabpanel>
+
+        <p-tabpanel value="rooms">
+          <p-table [value]="admin.rooms()" [tableStyle]="{ 'min-width': '42rem' }">
+            <ng-template #header>
+              <tr>
+                <th>Room</th>
+                <th>Category</th>
+                <th>Host</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-room>
+              <tr>
+                <td><strong>{{ room.title }}</strong></td>
+                <td>{{ room.category }}</td>
+                <td>{{ room.hostName }}</td>
+                <td>
+                  <p-tag
+                    [value]="room.status"
+                    [severity]="room.status === 'live' ? 'danger' : room.status === 'scheduled' ? 'info' : 'secondary'"
+                  />
+                </td>
+                <td>
+                  <p-button
+                    label="End Room"
+                    severity="danger"
+                    [outlined]="true"
+                    size="small"
+                    [disabled]="room.status === 'ended'"
+                    (onClick)="endRoom(room.id)"
+                  />
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabpanel>
+
+        <p-tabpanel value="reports">
+          <p-table [value]="admin.reports()" [tableStyle]="{ 'min-width': '42rem' }">
+            <ng-template #header>
+              <tr>
+                <th>Target</th>
+                <th>Reason</th>
+                <th>Reporter</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-rep>
+              <tr>
+                <td>
+                  <strong>{{ rep.targetLabel }}</strong>
+                  <div class="sub-text">{{ rep.targetType }} &bull; {{ rep.targetId }}</div>
+                </td>
+                <td>{{ rep.reason }}</td>
+                <td>{{ rep.reporterName }}</td>
+                <td>
+                  <p-tag
+                    [value]="rep.status"
+                    [severity]="rep.status === 'resolved' ? 'success' : 'warn'"
+                  />
+                </td>
+                <td>
+                  <p-button
+                    label="Resolve"
+                    size="small"
+                    [disabled]="rep.status === 'resolved'"
+                    (onClick)="resolveReport(rep)"
+                  />
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabpanel>
+
+        <p-tabpanel value="subscriptions">
+          <p-table [value]="admin.subscriptions()" [tableStyle]="{ 'min-width': '42rem' }">
+            <ng-template #header>
+              <tr>
+                <th>Plan</th>
+                <th>Amount (INR)</th>
+                <th>Status</th>
+                <th>Expires</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-sub>
+              <tr>
+                <td><strong>{{ sub.plan_name }}</strong></td>
+                <td>&#8377;{{ sub.amount_inr }}</td>
+                <td>
+                  <p-tag
+                    [value]="sub.status"
+                    [severity]="sub.status === 'active' ? 'success' : 'secondary'"
+                  />
+                </td>
+                <td>{{ sub.expires_at || '—' }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </section>
+}

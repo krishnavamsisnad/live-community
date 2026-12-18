@@ -1,0 +1,115 @@
+<app-page-header
+  eyebrow="Messaging"
+  title="Realtime Chat"
+  subtitle="One-to-one community messaging with live Supabase Realtime presence and instant updates."
+/>
+
+@if (chat.error()) {
+  <app-empty-state
+    icon="pi pi-exclamation-triangle"
+    severity="error"
+    title="Chat Unavailable"
+    [message]="chat.error()!"
+    actionLabel="Reload"
+    (action)="chat.loadDirectThreads()"
+  />
+} @else {
+  <div class="chat-layout lc-card">
+    <!-- Thread List -->
+    <aside class="threads-pane">
+      <div class="threads-search">
+        <p-iconfield>
+          <p-inputicon styleClass="pi pi-search" />
+          <input
+            type="text"
+            pInputText
+            placeholder="Search community members..."
+            [ngModel]="filterText()"
+            (ngModelChange)="filterText.set($event)"
+          />
+        </p-iconfield>
+      </div>
+
+      <div class="threads-list">
+        @for (thread of filteredThreads(); track thread.id) {
+          <button
+            type="button"
+            class="thread-item"
+            [class.is-selected]="selectedPeerId() === thread.participantId"
+            (click)="selectThread(thread.participantId)"
+          >
+            <div class="avatar-wrap">
+              <p-avatar [label]="thread.participantName.slice(0, 2).toUpperCase()" shape="circle" />
+              @if (thread.isOnline) {
+                <span class="lc-badge-online status-dot" title="Online"></span>
+              }
+            </div>
+
+            <div class="thread-copy">
+              <div class="thread-top">
+                <strong>{{ thread.participantName }}</strong>
+                <span class="time">{{ thread.lastMessageAt }}</span>
+              </div>
+              <div class="thread-bottom">
+                <p>{{ thread.lastMessage }}</p>
+                @if (thread.unreadCount > 0) {
+                  <span class="unread">{{ thread.unreadCount }}</span>
+                }
+              </div>
+            </div>
+          </button>
+        } @empty {
+          <div class="empty-threads">No other community members found yet.</div>
+        }
+      </div>
+    </aside>
+
+    <!-- Active Conversation -->
+    <section class="conversation-pane">
+      @if (activeThread(); as peer) {
+        <header class="conv-header">
+          <div class="conv-user">
+            <p-avatar [label]="peer.participantName.slice(0, 2).toUpperCase()" shape="circle" />
+            <div>
+              <strong>{{ peer.participantName }}</strong>
+              <span class="presence">
+                <span class="presence-dot" [class.is-online]="peer.isOnline"></span>
+                {{ peer.isOnline ? 'Online now' : 'Offline' }} &bull; &#64;{{ peer.participantUsername }}
+              </span>
+            </div>
+          </div>
+          <p-tag value="Realtime Connected" severity="success" />
+        </header>
+
+        <div class="conv-messages">
+          @for (msg of chat.directMessages(); track msg.id) {
+            <div class="bubble-row" [class.is-mine]="msg.senderId === auth.user()?.id">
+              <div class="bubble">
+                <p>{{ msg.content }}</p>
+                <span class="stamp">{{ msg.createdAt }}</span>
+              </div>
+            </div>
+          } @empty {
+            <div class="empty-conv">
+              Say hello to {{ peer.participantName }} — messages sync in real time.
+            </div>
+          }
+        </div>
+
+        <form class="conv-composer" (ngSubmit)="sendMessage()">
+          <input
+            type="text"
+            pInputText
+            name="messageDraft"
+            [ngModel]="messageDraft()"
+            (ngModelChange)="messageDraft.set($event)"
+            placeholder="Write a message..."
+          />
+          <p-button type="submit" label="Send" icon="pi pi-send" [loading]="sending()" />
+        </form>
+      } @else {
+        <div class="empty-conv">Select a community member on the left to start chatting.</div>
+      }
+    </section>
+  </div>
+}

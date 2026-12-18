@@ -1,0 +1,52 @@
+<div class="auth-layout">
+  <aside class="auth-showcase">
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-mark"><i class="pi pi-wave-pulse"></i></span>
+      <span class="brand-text">Live Community</span>
+    </a>
+
+    <div class="showcase-copy">
+      <span class="pill">Lawful Live Streaming &amp; Discussions</span>
+      <h1>Host vibrant live audio &amp; video rooms with your community.</h1>
+      <p>
+        Real-time conversations, moderated community rooms, 30-minute introductory trial, and
+        transparent creator memberships — powered by Supabase and LiveKit.
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-item">
+          <i class="pi pi-video"></i>
+          <div>
+            <strong>HD Live Rooms</strong>
+            <span>Ultra-low latency streams &amp; co-hosting</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="pi pi-comments"></i>
+          <div>
+            <strong>Realtime Chat</strong>
+            <span>Room threads &amp; 1-on-1 direct messaging</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="pi pi-shield"></i>
+          <div>
+            <strong>Safe &amp; Moderated</strong>
+            <span>Verified community guidelines &amp; RLS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="showcase-footer">
+      <span>&copy; 2026 Live Community Platform</span>
+      <span>Secured by Supabase Auth</span>
+    </footer>
+  </aside>
+
+  <main class="auth-panel">
+    <div class="auth-card">
+      <router-outlet />
+    </div>
+  </main>
+</div>

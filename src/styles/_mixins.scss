@@ -1,0 +1,47 @@
+@mixin card-surface($interactive: false) {
+  background: var(--lc-surface-card);
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-radius-lg);
+  box-shadow: var(--lc-shadow-card);
+
+  @if $interactive {
+    transition:
+      transform var(--lc-transition),
+      border-color var(--lc-transition),
+      background-color var(--lc-transition),
+      box-shadow var(--lc-transition);
+
+    &:hover {
+      transform: translateY(-2px);
+      background: var(--lc-surface-card-hover);
+      border-color: rgba(99, 102, 241, 0.38);
+      box-shadow: 0 16px 36px -14px rgba(99, 102, 241, 0.25);
+    }
+  }
+}
+
+@mixin custom-scrollbar {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.22);
+    border-radius: 999px;
+
+    &:hover {
+      background: rgba(148, 163, 184, 0.38);
+    }
+  }
+}
+
+@mixin respond-below($bp) {
+  @media (max-width: $bp) {
+    @content;
+  }
+}

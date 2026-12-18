@@ -1,0 +1,163 @@
+@use 'mixins' as *;
+
+.trial-hero {
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(16, 185, 129, 0.08));
+  border-color: rgba(99, 102, 241, 0.35);
+
+  .trial-badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.7rem;
+  }
+
+  h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--lc-text-secondary);
+    font-size: 0.88rem;
+    max-width: 58ch;
+  }
+}
+
+.trial-clock {
+  padding: 1rem 1.35rem;
+  border-radius: var(--lc-radius-md);
+  background: rgba(11, 14, 20, 0.65);
+  border: 1px solid var(--lc-border);
+  text-align: center;
+  min-width: 12rem;
+
+  .clock-label {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--lc-text-secondary);
+  }
+
+  strong {
+    display: block;
+    margin: 0.25rem 0;
+    font-family: var(--lc-font-mono);
+    font-size: 1.85rem;
+    color: #fff;
+  }
+
+  .clock-note {
+    font-size: 0.72rem;
+    color: var(--lc-accent);
+  }
+}
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+
+  @include respond-below(1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plan-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+
+  &.is-popular {
+    border-color: rgba(99, 102, 241, 0.55);
+    box-shadow: 0 18px 40px -16px rgba(99, 102, 241, 0.35);
+  }
+}
+
+.plan-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .tagline {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--lc-text-secondary);
+  }
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+
+  .currency {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--lc-text-secondary);
+  }
+
+  .amount {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .cycle {
+    font-size: 0.84rem;
+    color: var(--lc-text-muted);
+    margin-left: 0.2rem;
+  }
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.86rem;
+    color: var(--lc-text-secondary);
+
+    i {
+      color: var(--lc-accent);
+      margin-top: 0.15rem;
+    }
+  }
+}
+
+.preview-strip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--lc-text-muted);
+}
+
+:host ::ng-deep .w-full {
+  width: 100%;
+}

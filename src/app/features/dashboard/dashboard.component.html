@@ -1,0 +1,223 @@
+<app-page-header
+  eyebrow="Overview"
+  title="Community Dashboard"
+  subtitle="Discover active live rooms, ongoing community discussions, upcoming events, and your membership status."
+>
+  <p-button
+    label="Refresh"
+    icon="pi pi-refresh"
+    severity="secondary"
+    [outlined]="true"
+    size="small"
+    [loading]="dashboard.loading()"
+    (onClick)="refresh()"
+  />
+  <p-button
+    label="Explore All Rooms"
+    icon="pi pi-arrow-right"
+    iconPos="right"
+    size="small"
+    routerLink="/live-rooms"
+  />
+</app-page-header>
+
+@if (dashboard.error()) {
+  <app-empty-state
+    icon="pi pi-exclamation-triangle"
+    severity="error"
+    title="Unable to Load Dashboard Data"
+    [message]="dashboard.error()!"
+    actionLabel="Retry"
+    (action)="refresh()"
+  />
+} @else {
+  <!-- KPI / Status Strip -->
+  <section class="stats-grid">
+    @if (dashboard.loading()) {
+      @for (idx of [1, 2, 3, 4]; track idx) {
+        <app-skeleton-card variant="metric" />
+      }
+    } @else {
+      <article class="stat-card lc-card">
+        <div class="stat-top">
+          <span class="stat-label">Active Live Rooms</span>
+          <i class="pi pi-video stat-icon is-danger"></i>
+        </div>
+        <strong class="stat-value">{{ dashboard.activeRooms().length }}</strong>
+        <span class="stat-foot">Streaming live across the community</span>
+      </article>
+
+      <article class="stat-card lc-card">
+        <div class="stat-top">
+          <span class="stat-label">Community Online</span>
+          <i class="pi pi-users stat-icon is-accent"></i>
+        </div>
+        <strong class="stat-value">{{ dashboard.onlineCount() }}</strong>
+        <span class="stat-foot">Members currently active</span>
+      </article>
+
+      <article class="stat-card lc-card">
+        <div class="stat-top">
+          <span class="stat-label">Upcoming Events</span>
+          <i class="pi pi-calendar stat-icon is-primary"></i>
+        </div>
+        <strong class="stat-value">{{ dashboard.upcomingEvents().length }}</strong>
+        <span class="stat-foot">Scheduled community sessions</span>
+      </article>
+
+      <article class="stat-card subscription-card lc-card">
+        <div class="stat-top">
+          <span class="stat-label">Membership Status</span>
+          <p-tag
+            [value]="dashboard.membership().badgeText"
+            [severity]="dashboard.membership().badgeSeverity"
+          />
+        </div>
+        <strong class="stat-value">{{ dashboard.membership().label }}</strong>
+        <p-progressBar
+          [value]="dashboard.membership().progressPercent"
+          [showValue]="false"
+          styleClass="trial-bar"
+        />
+        <div class="sub-actions">
+          <span class="stat-foot">{{ dashboard.membership().detail }}</span>
+          <a routerLink="/subscriptions" class="text-link">View plans &rarr;</a>
+        </div>
+      </article>
+    }
+  </section>
+
+  <!-- Active Live Rooms -->
+  <section class="section-block">
+    <div class="section-head">
+      <div>
+        <h2>Active Live Rooms</h2>
+        <p>Lawful community streams happening right now</p>
+      </div>
+      <a routerLink="/live-rooms" class="text-link">See all rooms &rarr;</a>
+    </div>
+
+    @if (dashboard.loading()) {
+      <div class="rooms-grid">
+        @for (idx of [1, 2, 3]; track idx) {
+          <app-skeleton-card variant="room" />
+        }
+      </div>
+    } @else if (filteredRooms().length === 0) {
+      <app-empty-state
+        icon="pi pi-video"
+        title="No live rooms right now"
+        message="Be the first to start a lawful live discussion or community stream."
+        actionLabel="Create a Live Room"
+        actionIcon="pi pi-plus"
+        (action)="refresh()"
+      />
+    } @else {
+      <div class="rooms-grid">
+        @for (room of filteredRooms(); track room.id) {
+          <article class="room-card lc-card-interactive">
+            <div class="room-thumb">
+              <div class="thumb-badges">
+                <app-live-badge [status]="room.status" [viewerCount]="room.participantCount" />
+                @if (room.isSubscriberOnly) {
+                  <p-tag value="Subscriber" severity="warn" icon="pi pi-lock" />
+                }
+              </div>
+              <span class="category-chip">{{ room.category }}</span>
+            </div>
+
+            <div class="room-body">
+              <div class="host-row">
+                <p-avatar [label]="room.hostName.slice(0, 2).toUpperCase()" shape="circle" />
+                <div>
+                  <h3>{{ room.title }}</h3>
+                  <span class="host-name">Hosted by {{ room.hostName }}</span>
+                </div>
+              </div>
+              <p class="room-desc">{{ room.description || 'Live community session.' }}</p>
+
+              <div class="room-foot">
+                <span class="capacity">{{ room.participantCount }} / {{ room.maxParticipants }} joined</span>
+                <p-button
+                  label="Join Room"
+                  icon="pi pi-sign-in"
+                  size="small"
+                  [routerLink]="['/live-room', room.id]"
+                />
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Lower 3-column insights -->
+  <section class="insights-grid">
+    <article class="panel lc-card">
+      <div class="panel-head">
+        <h3>Popular Discussions</h3>
+        <a routerLink="/chat" class="text-link">Open Chat</a>
+      </div>
+      <div class="list-stack">
+        @if (dashboard.discussions().length === 0) {
+          <span class="stat-foot">No active room discussions yet.</span>
+        } @else {
+          @for (topic of dashboard.discussions(); track topic.roomId) {
+            <a [routerLink]="['/live-room', topic.roomId]" class="list-row" style="text-decoration: none;">
+              <div class="row-copy">
+                <strong>{{ topic.roomTitle }}</strong>
+                <span>{{ topic.category }} &bull; {{ topic.lastActivityLabel }}</span>
+              </div>
+              <p-tag [value]="topic.messageCount + ' msgs'" severity="secondary" />
+            </a>
+          }
+        }
+      </div>
+    </article>
+
+    <article class="panel lc-card">
+      <div class="panel-head">
+        <h3>Upcoming Events</h3>
+        <a routerLink="/live-rooms" class="text-link">Schedule</a>
+      </div>
+      <div class="list-stack">
+        @if (dashboard.upcomingEvents().length === 0) {
+          <span class="stat-foot">No upcoming scheduled events yet.</span>
+        } @else {
+          @for (ev of dashboard.upcomingEvents(); track ev.id) {
+            <a [routerLink]="['/live-room', ev.id]" class="list-row" style="text-decoration: none;">
+              <div class="row-copy">
+                <strong>{{ ev.title }}</strong>
+                <span>{{ ev.hostName }} &bull; {{ ev.scheduledFor || 'Upcoming' }}</span>
+              </div>
+              <p-tag [value]="ev.category" severity="info" />
+            </a>
+          }
+        }
+      </div>
+    </article>
+
+    <article class="panel lc-card">
+      <div class="panel-head">
+        <h3>Recent Activity</h3>
+        <span class="muted-label">Live Feed</span>
+      </div>
+      <div class="list-stack">
+        @if (dashboard.recentActivity().length === 0) {
+          <span class="stat-foot">Recent room creations and streams appear here.</span>
+        } @else {
+          @for (act of dashboard.recentActivity(); track act.id) {
+            <div class="activity-row">
+              <span class="act-icon"><i [class]="act.icon"></i></span>
+              <div class="row-copy">
+                <strong>{{ act.text }}</strong>
+                <span>{{ act.timeLabel }}</span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </article>
+  </section>
+}

@@ -1,0 +1,55 @@
+.p-card {
+  background: var(--lc-surface-card);
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-radius-lg);
+  box-shadow: var(--lc-shadow-card);
+}
+
+.p-inputtext,
+.p-textarea,
+.p-select {
+  background: rgba(11, 14, 20, 0.72);
+  border-color: var(--lc-border-strong);
+  color: var(--lc-text-primary);
+  border-radius: var(--lc-radius-md);
+
+  &:enabled:focus,
+  &.p-focus {
+    border-color: var(--lc-primary);
+    box-shadow: 0 0 0 2px var(--lc-primary-glow);
+  }
+}
+
+.p-dialog {
+  background: var(--lc-bg-elevated);
+  border: 1px solid var(--lc-border-strong);
+  border-radius: var(--lc-radius-lg);
+}
+
+.p-toast {
+  z-index: 2000;
+}
+
+.p-datatable {
+  .p-datatable-thead > tr > th {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: var(--lc-border);
+    color: var(--lc-text-secondary);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .p-datatable-tbody > tr {
+    background: transparent;
+    color: var(--lc-text-primary);
+
+    > td {
+      border-color: var(--lc-border);
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+  }
+}
